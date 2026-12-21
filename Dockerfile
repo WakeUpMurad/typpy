@@ -14,11 +14,12 @@ COPY server ./server
 RUN CGO_ENABLED=0 go build -trimpath -o /app/typpy ./server
 
 FROM node:22-alpine
-RUN apk add --no-cache ca-certificates && adduser -D typpy
+RUN apk add --no-cache ca-certificates python3 py3-pip && adduser -D typpy
 WORKDIR /app
 COPY --from=backend /app/typpy ./typpy
 COPY --from=frontend /app/dist ./dist
-COPY --from=frontend /app/node_modules ./node_modules
+COPY requirements.txt ./
+RUN python3 -m venv .venv && .venv/bin/pip install --no-cache-dir -r requirements.txt
 COPY package.json ./
 COPY scripts ./scripts
 USER typpy

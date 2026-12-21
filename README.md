@@ -12,9 +12,11 @@
 
 ## Запуск локально
 
-Нужны Node.js 22.12+, Go 1.24+ и pnpm. На macOS Go и pnpm устанавливаются командой `brew install go pnpm`.
+Нужны Node.js 22.12+, Go 1.24+, Python 3.10+ и pnpm. На macOS Go и pnpm устанавливаются командой `brew install go pnpm`.
 
 ```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -104,10 +106,8 @@ ESLint проверяет TypeScript и React Hooks, предупреждени�
 
 ### Edge Read Aloud без Azure
 
-Используется библиотека [edge-tts-universal](https://github.com/travisvn/edge-tts-universal/)
-(то же семейство, что `@edge-tts/universal` в JSR). Azure-аккаунт, ключ и SDK не нужны.
-Прямое подключение браузерной версии сейчас поддерживается только в Microsoft Edge,
-поэтому синтез выполняется небольшим Node-сервисом на 127.0.0.1:3001.
+Node-сервис на 127.0.0.1:3001 вызывает [edge-tts](https://github.com/rany2/edge-tts)
+из окружения `.venv`. Нужен доступ к Microsoft через интернет. Ключ Azure не требуется.
 Go остаётся основным сервером и отдаёт MP3 через `/api/speech`.
 
 `pnpm dev` запускает всё автоматически. Для собранного приложения —
