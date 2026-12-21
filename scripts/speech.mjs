@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { Communicate } from 'edge-tts-universal';
+import { synthesize } from './synthesize.mjs';
 
 let active = 0;
 const cache = new Map();
@@ -49,16 +49,7 @@ const server = createServer(async (req, res) => {
     active++;
     let audio;
     try {
-      const chunks = [];
-      let bytes = 0;
-      const speech = new Communicate(text, { voice, rate, connectionTimeout: 10_000 });
-      for await (const chunk of speech.stream()) {
-        if (chunk.type !== 'audio' || !chunk.data) continue;
-        bytes += chunk.data.length;
-        if (bytes > 2 * 1024 * 1024) throw new Error('Oversized audio');
-        chunks.push(chunk.data);
-      }
-      audio = Buffer.concat(chunks);
+      audio = await synthesize(text, voice, rate);
     } finally {
       active--;
     }
